@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TUKU 閩南語互動闖關樂園</title>
+<link rel="icon" href="logo.ico" type="image/x-icon"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700;900&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --navy: #1e3a5f;
+    --navy-light: #2d547e;
+    --gold: #d97706;
+    --gold-soft: #fef3c7;
+    --bg-top: #f8f6f0;
+    --bg-bot: #ece7dc;
+    --card-bg: #ffffff;
+    --text-main: #1e293b;
+    --text-sub: #64748b;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; min-height: 100%; }
+
+  body {
+    font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+    background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-bot) 100%);
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* ===== 頁首：校徽 + TUKU 標題 ===== */
+  header {
+    width: 100%;
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    color: #ffffff;
+    padding: 22px 16px 24px;
+    box-shadow: 0 6px 20px rgba(30, 58, 95, 0.22);
+    border-bottom: 4px solid #f59e0b;
+  }
+
+  .header-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    text-align: left;
+  }
+
+  .school-logo-wrap {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background: #ffffff;
+    padding: 5px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .school-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 50%;
+  }
+
+  .title-block h1 {
+    margin: 0;
+    font-size: clamp(1.35rem, 4vw, 2rem);
+    font-weight: 900;
+    letter-spacing: 1px;
+    line-height: 1.25;
+  }
+
+  .title-badge {
+    display: inline-block;
+    background: #f59e0b;
+    color: #1e293b;
+    font-size: 0.78rem;
+    font-weight: 900;
+    padding: 2px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+    letter-spacing: 1.5px;
+  }
+
+  .title-sub {
+    margin: 4px 0 0;
+    font-size: 0.92rem;
+    color: #cbd5e1;
+    font-weight: 600;
+  }
+
+  /* ===== 主選單卡片區 ===== */
+  main.container {
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 28px 18px 36px;
+    flex: 1;
+  }
+
+  .section-hint {
+    text-align: center;
+    font-size: 0.95rem;
+    color: var(--text-sub);
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+
+  .game-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+
+  .game-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: var(--card-bg);
+    border-radius: 18px;
+    padding: 20px 18px;
+    text-decoration: none;
+    color: var(--text-main);
+    border: 1px solid #e2e8f0;
+    border-top: 6px solid var(--card-accent, var(--navy));
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.07);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    position: relative;
+  }
+
+  .game-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 26px rgba(15, 23, 42, 0.14);
+  }
+
+  .game-card:active {
+    transform: translateY(-1px);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .card-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--icon-bg, #f1f5f9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    flex-shrink: 0;
+  }
+
+  .card-title {
+    font-size: 1.12rem;
+    font-weight: 900;
+    line-height: 1.35;
+    color: var(--text-main);
+  }
+
+  .card-desc {
+    font-size: 0.86rem;
+    color: var(--text-sub);
+    line-height: 1.5;
+    margin-bottom: 14px;
+  }
+
+  .card-go {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-start;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    background: var(--icon-bg, #f1f5f9);
+    color: var(--card-accent, var(--navy));
+  }
+
+  /* 各關卡專屬和諧配色 */
+  .c-rose   { --card-accent: #e11d48; --icon-bg: #ffe4e6; }
+  .c-amber  { --card-accent: #d97706; --icon-bg: #fef3c7; }
+  .c-sky    { --card-accent: #0284c7; --icon-bg: #e0f2fe; }
+  .c-emerald{ --card-accent: #059669; --icon-bg: #d1fae5; }
+  .c-violet { --card-accent: #7c3aed; --icon-bg: #ede9fe; }
+  .c-teal   { --card-accent: #0f766e; --icon-bg: #ccfbf1; }
+
+  /* 特別標記推薦的主打彰化關卡 */
+  .card-featured {
+    background: linear-gradient(180deg, #ffffff 0%, #f0fdfa 100%);
+    border-color: #99f6e4;
+  }
+
+  /* ===== 頁尾 ===== */
+  footer {
+    width: 100%;
+    background: var(--navy);
+    color: #e2e8f0;
+    padding: 14px 16px;
+    text-align: center;
+    font-size: 0.9rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  footer .footer-logo {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #fff;
+    padding: 2px;
+    object-fit: contain;
+  }
+
+  /* 響應式調整 */
+  @media (max-width: 820px) {
+    .game-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 520px) {
+    .header-inner { text-align: center; flex-direction: column; gap: 10px; }
+    .game-grid { grid-template-columns: 1fr; gap: 14px; }
+  }
+</style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="school-logo-wrap">
+        <img class="school-logo" src="logo.ico" alt="TUKU 學校校徽">
+      </div>
+      <div class="title-block">
+        <div class="title-badge">TUKU 閩南語文化活動</div>
+        <h1>TUKU 閩南語互動闖關樂園</h1>
+        <p class="title-sub">歡迎來耍遊戲、聽發音、學台語！</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" role="navigation" aria-label="遊戲選單">
+    <div class="section-hint">👇 請點選下方任一關卡開始挑戰</div>
+
+    <div class="game-grid">
+      <a href="changhua_interactive_map.html" class="game-card c-teal card-featured">
+        <div>
+          <div class="card-top">
+            <div class="card-icon">🏮</div>
+            <div class="card-title">彰化縣26鄉鎮市<br>閩南語互動地圖＆闖關</div>
+          </div>
+          <div class="card-desc">探索彰化新舊地名、農產品與地方特色，支援真人台語發音！</div>
+        </div>
+        <span class="card-go">進入闖關 →</span>
+      </a>
+
+      <a href="game1.html" class="game-card c-rose">
+        <div>
+          <div class="card-top">
+            <div class="card-icon">🧩</div>
+            <div class="card-title">字詞重組塌空</div>
+          </div>
+          <div class="card-desc">聽句型語音，自由拖曳或點擊字詞排列出正確台語句子。</div>
+        </div>
+        <span class="card-go">開始遊戲 →</span>
+      </a>
+
+      <a href="game2.html" class="game-card c-amber">
+        <div>
+          <div class="card-top">
+            <div class="card-icon">🔀</div>
+            <div class="card-title">字詞 suá 位講看覓</div>
+          </div>
+          <div class="card-desc">移動詞卡位置，練習生活常見台語詞彙與句型結構。</div>
+        </div>
+        <span class="card-go">開始遊戲 →</span>
+      </a>
+
+      <a href="game3.html" class="game-card c-sky">
+        <div>
+          <div class="card-top">
+            <div class="card-icon">🐾</div>
+            <div class="card-title">華台動物語詞配對</div>
+          </div>
+          <div class="card-desc">點擊字卡立即聽動物台語發音，完成華語與台語配對！</div>
+        </div>
+        <span class="card-go">開始遊戲 →</span>
+      </a>
+
+      <a href="game4.html" class="game-card c-emerald">
+        <div>
+          <div class="card-top">
+            <div class="card-icon">🗺️</div>
+            <div class="card-title">臺灣各縣市地圖<br>注音符號郵票配對</div>
+          </div>
+          <div class="card-desc">認識臺灣各縣市位置與對應郵票，邊玩邊學地名。</div>
+        </div>
+        <span class="card-go">開始遊戲 →</span>
+      </a>
+
+      <a href="game9_round5.html" class="game-card c-violet">
+        <div>
+          <div class="card-top">
+            <div class="card-icon">🎲</div>
+            <div class="card-title">台語果子骰仔遊戲</div>
+          </div>
+          <div class="card-desc">擲出立體水果骰仔，認識各種水果的台語說法與發音。</div>
+        </div>
+        <span class="card-go">開始遊戲 →</span>
+      </a>
+    </div>
+
+    <div style="margin-top:26px;text-align:center;">
+      <a href="https://zdtkes.github.io/photobooth-v2/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:10px;padding:14px 28px;border-radius:999px;background:linear-gradient(135deg,#ec4899,#db2777);color:#fff;font-size:1.05rem;font-weight:900;text-decoration:none;box-shadow:0 8px 20px rgba(219,39,119,0.28);transition:transform 0.15s ease;">
+        <span>📸 闖關完成囉！來去拍過關合照</span>
+        <span>→</span>
+      </a>
+    </div>
+  </main>
+
+  <footer>
+    <img src="logo.ico" alt="TUKU 校徽" class="footer-logo">
+    <span>TUKU Game Room｜本土語互動學習平台</span>
+  </footer>
+
+</body>
+</html>

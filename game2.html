@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台語字詞排序遊戲</title>
+  <link rel="icon" href="logo.ico" type="image/x-icon"/>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body, html {
+      margin: 0; padding: 0;
+      height: 100%;
+      background-color: #fffae3; /* 活潑亮色背景 */
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px;
+      user-select: none;
+    }
+    h1 {
+      margin-bottom: 0.5em;
+      color: #2e7d32; /* 綠色 */
+      text-align: center;
+    }
+    #instruction {
+      font-size: 1.1em;
+      margin-bottom: 1em;
+      text-align: center;
+    }
+    #words, #answer-area {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      width: 100%;
+      max-width: 900px;
+      min-height: 50px;
+      padding: 12px;
+      background-color: #fff;
+      border: 2px dashed #8bc34a;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      user-select: none;
+    }
+    .word {
+      background-color: #aed581;
+      padding: 10px 15px;
+      border-radius: 8px;
+      cursor: grab;
+      font-weight: 600;
+      color: #2e7d32;
+      user-select: none;
+      white-space: nowrap;
+      min-width: 40px;
+      text-align: center;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      margin: 5px 8px;
+      cursor: pointer;
+      border-radius: 8px;
+      border: none;
+      background-color: #558b2f;
+      color: white;
+      transition: background-color 0.3s ease;
+      user-select: none;
+    }
+    button:hover {
+      background-color: #33691e;
+    }
+    #result {
+      margin-top: 10px;
+      font-weight: bold;
+      font-size: 1.3em;
+      min-height: 1.5em;
+      color: #2e7d32;
+      text-align: center;
+      user-select: none;
+    }
+    #progress {
+      width: 100%;
+      max-width: 480px;
+      height: 20px;
+      background-color: #c5e1a5;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      overflow: hidden;
+    }
+    #progress-bar {
+      height: 100%;
+      width: 0%;
+      background-color: #7cb342;
+      transition: width 0.3s ease;
+    }
+    .link-btn {
+      background-color: #4caf50;
+      text-decoration: none;
+      display: inline-block;
+      margin-top: 12px;
+      font-size: 14px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      color: white;
+    }
+    .link-btn:hover {
+      background-color: #357a38;
+    }
+    button, .word {
+      touch-action: manipulation;
+    }
+    @media (max-width: 640px) {
+      body, html {
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.5em;
+      }
+      #instruction {
+        font-size: 1em;
+      }
+      .word {
+        padding: 8px 12px;
+        font-size: 0.95em;
+      }
+      button {
+        padding: 9px 14px;
+        font-size: 14px;
+        margin: 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>台語字詞排序遊戲</h1>
+  <div id="instruction">聽音檔，kā tsia-ê 字詞 suá hōo 好勢</div>
+
+  <div id="progress">
+    <div id="progress-bar"></div>
+  </div>
+
+  <div id="words"></div>
+
+  <div style="text-align:center;">
+    <button id="checkBtn">確認</button>
+    <button id="restartBtn">重新開始</button>
+    <button id="nextBtn">後一條</button>
+    <button id="hintBtn">提示正確答案</button>
+    <button id="playAudioBtn">🔊 播音</button>
+  </div>
+
+  <div id="result"></div>
+
+  <a href="index.html" class="link-btn">回到遊戲首頁</a>
+  <a href="#" target="_blank" id="dictLink" class="link-btn" style="margin-left:8px;">看教典</a>
+
+  <audio id="audioPlayer" preload="auto"></audio>
+
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+  <script>
+    const questions = [
+      {
+        words: ["囡仔人", "有", "耳", "無", "喙", "。"],
+        answer: "囡仔人有耳無喙。",
+        audio: "https://sutian.moe.edu.tw/media/senn/mp3/imtong/leku/47/47743.mp3",
+        dict: "https://sutian.moe.edu.tw/und-hani/su/2144/"
+      },
+      {
+        words: ["鳥仔", "生成", "會", "飛", "，", "人", "生成", "會", "行路", "。"],
+        answer: "鳥仔生成會飛，人生成會行路。",
+        audio: "https://sutian.moe.edu.tw/media/senn/mp3/imtong/leku/47/47451.mp3",
+        dict: "https://sutian.moe.edu.tw/und-hani/su/1890/"
+      },
+      {
+        words: ["伊", "是", "一个", "笑面虎", "，", "你", "著愛", "注意", "！"],
+        answer: "伊是一个笑面虎，你著愛注意！",
+        audio: "https://sutian.moe.edu.tw/media/senn/mp3/imtong/leku/52/52341.mp3",
+        dict: "https://sutian.moe.edu.tw/und-hani/su/6444/"
+      },
+      {
+        words: ["干焦", "賰", "遮的", "菜", "爾爾", "，", "你", "欲", "無", "？"],
+        answer: "干焦賰遮的菜爾爾，你欲無？",
+        audio: "https://sutian.moe.edu.tw/media/senn/mp3/imtong/leku/46/46044.mp3",
+        dict: "https://sutian.moe.edu.tw/und-hani/su/448/"
+      },
+      {
+        words: ["食", "杏仁茶", "配", "油炸粿", "。"],
+        answer: "食杏仁茶配油炸粿。",
+        audio: "https://sutian.moe.edu.tw/media/senn/mp3/imtong/leku/50/50167.mp3",
+        dict: "https://sutian.moe.edu.tw/und-hani/su/4283/"
+      },
+      {
+        words: ["一陣", "囡仔", "佇遐", "咧", "掩咯雞", "。"],
+        answer: "一陣囡仔佇遐咧掩咯雞。",
+        audio: "https://sutian.moe.edu.tw/media/senn/mp3/imtong/leku/53/53291.mp3",
+        dict: "https://sutian.moe.edu.tw/und-hani/su/7356/"
+      },
+      {
+        words: ["伊", "才", "毋是", "彼款", "會", "食錢", "的", "人", "。"],
+        answer: "伊才毋是彼款會食錢的人。",
+        audio: "https://sutian.moe.edu.tw/media/senn/mp3/imtong/leku/51/51542.mp3",
+        dict: "https://sutian.moe.edu.tw/und-hani/su/5674/"
+      },
+      {
+        words: ["今仔日", "的", "日頭", "真", "猛", "。"],
+        answer: "今仔日的日頭真猛。",
+        audio: "https://sutian.moe.edu.tw/media/senn/mp3/imtong/leku/46/46720.mp3",
+        dict: "https://sutian.moe.edu.tw/und-hani/tshiau/?lui=tai_ku&tsha=%E4%BB%8A%E4%BB%94%E6%97%A5%E7%9A%84%E6%97%A5%E9%A0%AD%E7%9C%9F%E7%8C%9B"
+      },
+      {
+        words: ["這陣", "當咧", "出", "大日虎", "，", "咱", "上好", "莫", "出門", "，", "較袂", "著痧", "。"],
+        answer: "這陣當咧出大日虎，咱上好莫出門，較袂著痧。",
+        audio: "https://sutian.moe.edu.tw/media/senn/mp3/imtong/wS/Jb/29207-1-1.mp3",
+        dict: "https://sutian.moe.edu.tw/und-hani/su/29207/"
+      },
+      {
+        words: ["落", "遐大", "的", "雨", "閣", "拄著", "滇流", "，", "莫怪", "會", "做大水", "。"],
+        answer: "落遐大的雨閣拄著滇流，莫怪會做大水。",
+        audio: "https://sutian.moe.edu.tw/media/senn/mp3/imtong/leku/61/61975.mp3",
+        dict: "https://sutian.moe.edu.tw/und-hani/su/18989/"
+      }
+    ];
+
+    let currentIndex = 0;
+    let currentAnswer = "";
+    const wordsContainer = document.getElementById('words');
+    const resultDiv = document.getElementById('result');
+    const progressBar = document.getElementById('progress-bar');
+    const audioPlayer = document.getElementById('audioPlayer');
+    const dictLink = document.getElementById('dictLink');
+
+    // 初始化拖曳功能
+    let sortable = null;
+
+    function shuffle(array) {
+      const copy = [...array];
+      for(let i = copy.length -1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function loadQuestion(index) {
+      if(index < 0 || index >= questions.length) return;
+      currentIndex = index;
+      const q = questions[index];
+      currentAnswer = q.answer;
+
+      // 清空並隨機排列字詞
+      wordsContainer.innerHTML = "";
+      let shuffledWords = shuffle(q.words);
+      shuffledWords.forEach(word => {
+        const div = document.createElement('div');
+        div.className = 'word';
+        div.textContent = word;
+        wordsContainer.appendChild(div);
+      });
+
+      // 更新拖曳
+      if(sortable) sortable.destroy();
+      sortable = new Sortable(wordsContainer, {
+        animation: 150,
+        ghostClass: 'sortable-ghost',
+        forceFallback: true,
+        chosenClass: 'sortable-chosen',
+        dragClass: 'sortable-drag'
+      });
+
+      // 清空訊息
+      resultDiv.textContent = "";
+      updateProgressBar();
+      // 設定教典連結
+      dictLink.href = q.dict;
+
+      // 自動播放音檔
+      playAudio();
+    }
+
+    function updateProgressBar() {
+      const percent = ((currentIndex + 1) / questions.length) * 100;
+      progressBar.style.width = percent + '%';
+    }
+
+    function getUserAnswer() {
+      return Array.from(wordsContainer.children).map(div => div.textContent).join('');
+    }
+
+    function checkAnswer() {
+      const userAnswer = getUserAnswer();
+      if(userAnswer === currentAnswer) {
+        if(currentIndex === questions.length - 1) {
+          resultDiv.innerHTML = '🎉 恭喜全部過關，有夠𠢕！<br><a href="https://zdtkes.github.io/photobooth-v2/" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:10px;padding:9px 20px;border-radius:999px;background:#ec4899;color:#fff;text-decoration:none;font-size:0.85em;">📸 點遮拍過關合照</a>';
+        } else {
+          resultDiv.textContent = "✅ 著！有夠𠢕！";
+        }
+        resultDiv.style.color = "green";
+      } else {
+        resultDiv.textContent = "毋著喔，閣試一擺。";
+        resultDiv.style.color = "red";
+      }
+    }
+
+    function restart() {
+      loadQuestion(currentIndex);
+    }
+
+    function nextQuestion() {
+      let nextIdx = currentIndex + 1;
+      if(nextIdx >= questions.length) nextIdx = 0;
+      loadQuestion(nextIdx);
+    }
+
+    function showAnswer() {
+      // 清空字詞區，顯示正確答案字詞（不隨機）
+      wordsContainer.innerHTML = "";
+      const correctWords = questions[currentIndex].words;
+      correctWords.forEach(word => {
+        const div = document.createElement('div');
+        div.className = 'word';
+        div.textContent = word;
+        wordsContainer.appendChild(div);
+      });
+
+      if(sortable) sortable.destroy();
+      sortable = new Sortable(wordsContainer, {
+        animation: 150,
+        disabled: true
+      });
+
+      resultDiv.textContent = "正確答案已提示";
+      resultDiv.style.color = "#2e7d32";
+    }
+
+    function playAudio() {
+      const q = questions[currentIndex];
+      audioPlayer.src = q.audio;
+      audioPlayer.play().catch(() => {});
+    }
+
+    // 按鈕事件綁定
+    document.getElementById('checkBtn').addEventListener('click', checkAnswer);
+    document.getElementById('restartBtn').addEventListener('click', restart);
+    document.getElementById('nextBtn').addEventListener('click', nextQuestion);
+    document.getElementById('hintBtn').addEventListener('click', showAnswer);
+    document.getElementById('playAudioBtn').addEventListener('click', playAudio);
+
+    // 頁面載入時初始題目
+    loadQuestion(0);
+  </script>
+
+</body>
+</html>
